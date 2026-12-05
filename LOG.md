@@ -6,3 +6,18 @@ https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2_SR_HAR
 
 https://developers.google.com/earth-engine/tutorials/community/introduction-to-dynamic-world-pt-1
 
+
+## 2026-12-04 - Change 2 - #
+
+Stepped back through class notes and slides from week 9.1 looking at the ResCNN.
+https://www.jessetnroberts.com/lectures/AI4200/week9.1-slides.html#/7/0/0
+
+Trying to get a better handle on CNNs and how they work with channels, pooling, and norming. Also stepping through the PyTorch tutorial on CNNs.
+https://docs.pytorch.org/tutorials/beginner/blitz/cifar10_tutorial.html
+
+
+## 2026-12-05 - Change 3 - #
+
+Using torch canvas to learn the tool and to reconstruct the ResCNN from slide 7 in Week 9.1
+
+
