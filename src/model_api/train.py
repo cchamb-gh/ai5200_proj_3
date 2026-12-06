@@ -1,152 +1,263 @@
-model = PixelPatchCNN(in_channels=img_all.shape[0], num_classes=9).to(device)
+import argparse
+import json
+from pathlib import Path
+import random
+import time
 
-criterion = nn.CrossEntropyLoss()
-optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-4)
+import numpy as np
+import rasterio
+import torch
+import torch.nn as nn
 
-epochs = 4
-best_val_acc = 0.0
+from src.model_api.data import (
+    LAND_COVER_CLASSES,
+    prepare_test_data,
+    prepare_train_val_data,
+)
+from src.model_api.evaluate import evaluate_model
+from src.model_api.model_specialist import PixelPatchCNN
 
-for epoch in range(1, epochs + 1):
-  print("starting epoch ", epoch)
-  # --- Train ---
-  model.train()
-  train_loss = 0.0
-  for x_batch, y_batch in train_loader:
-    #print("getting batch")
-    x_batch = x_batch.to(device, non_blocking=True)
-    y_batch = y_batch.to(device, non_blocking=True)
 
-    optimizer.zero_grad()
-    logits = model(x_batch)
-    loss = criterion(logits, y_batch)
-    loss.backward()
-    optimizer.step()
+def set_seed(seed=42):
+  """Fix random seeds across Python, NumPy, and PyTorch for reproducible runs."""
+  random.seed(seed)
+  np.random.seed(seed)
+  torch.manual_seed(seed)
+  if torch.cuda.is_available():
+    torch.cuda.manual_seed_all(seed)
 
-    train_loss += loss.item() * len(y_batch)
 
-  train_loss /= len(train_ds)
-  print("train loss", train_loss)
+def train_model(
+    model,
+    train_loader,
+    val_loader,
+    device,
+    epochs=4,
+    lr=1e-3,
+    weight_decay=1e-4,
+    checkpoint_path="checkpoints/best_pixel_patch_cnn.pt",
+):
+  """Train model with AdamW, evaluate on val_loader each epoch, save best weights, and return history."""
+  ckpt_path = Path(checkpoint_path)
+  ckpt_path.parent.mkdir(parents=True, exist_ok=True)
 
-  # --- Validate ---
-  model.eval()
-  val_correct = 0
-  val_total = 0
-  with torch.no_grad():
-    for x_batch, y_batch in val_loader:
-      x_batch = x_batch.to(device, non_blocking=True)
-      y_batch = y_batch.to(device, non_blocking=True)
-      preds = model(x_batch).argmax(dim=1)
-      val_correct += (preds == y_batch).sum().item()
-      val_total += len(y_batch)
-
-  val_acc = val_correct / max(val_total, 1)
-  if val_acc > best_val_acc:
-    best_val_acc = val_acc
-    torch.save(model.state_dict(), "best_pixel_patch_cnn.pt")
-
-  print(
-      f"Epoch {epoch:02d}/{epochs:02d} | "
-      f"Train Loss: {train_loss:.4f} | Val Acc: {val_acc:.4f}"
+  criterion = nn.CrossEntropyLoss()
+  optimizer = torch.optim.AdamW(
+      model.parameters(), lr=lr, weight_decay=weight_decay
   )
 
+  best_val_acc = 0.0
+  history = {"train_loss": [], "val_acc": []}
 
-model.load_state_dict(torch.load("best_pixel_patch_cnn.pt", map_location=device))
-model.eval()
+  for epoch in range(1, epochs + 1):
+    print("starting epoch ", epoch)
+    # --- Train ---
+    model.train()
+    train_loss = 0.0
+    train_total = 0
+    for x_batch, y_batch in train_loader:
+      # print("getting batch")
+      x_batch = x_batch.to(device, non_blocking=True)
+      y_batch = y_batch.to(device, non_blocking=True)
 
-all_valid_coords = np.column_stack(np.where(valid_mask))
-pred_map = np.full((height, width), fill_value=255, dtype=np.uint8)
+      optimizer.zero_grad()
+      logits = model(x_batch)
+      loss = criterion(logits, y_batch)
+      loss.backward()
+      optimizer.step()
 
-batch_size = 2048
-with torch.no_grad():
-  for start in range(0, len(all_valid_coords), batch_size):
-    batch_coords = all_valid_coords[start : start + batch_size]
-    patches = np.stack(
-        [norm_img[:, r : r + 3, c : c + 3] for r, c in batch_coords], axis=0
-    )
-    x_batch = torch.from_numpy(patches).to(device)
-    preds = model(x_batch).argmax(dim=1).cpu().numpy().astype(np.uint8)
+      train_loss += loss.item() * len(y_batch)
+      train_total += len(y_batch)
 
-    rows = batch_coords[:, 0]
-    cols = batch_coords[:, 1]
-    pred_map[rows, cols] = preds
+    train_loss /= max(train_total, 1)
+    print("train loss", train_loss)
 
-with rasterio.open(image_path) as src:
-  out_profile = src.profile.copy()
-  out_profile.update(count=1, dtype="uint8", nodata=255, compress="lzw")
-  with rasterio.open("predicted_classes.tif", "w", **out_profile) as dst:
-    dst.write(pred_map, 1)
+    # --- Validate ---
+    model.eval()
+    val_correct = 0
+    val_total = 0
+    with torch.no_grad():
+      for x_batch, y_batch in val_loader:
+        x_batch = x_batch.to(device, non_blocking=True)
+        y_batch = y_batch.to(device, non_blocking=True)
+        preds = model(x_batch).argmax(dim=1)
+        val_correct += (preds == y_batch).sum().item()
+        val_total += len(y_batch)
 
-## Need to pad test image just like we did the training image so we can get valid predictions along the image edges
+    val_acc = val_correct / max(val_total, 1)
+    history["train_loss"].append(float(train_loss))
+    history["val_acc"].append(float(val_acc))
 
-pad # pad defined above prior to training
-with rasterio.open(testing_path_s2) as src:
-    test_img = src.read().astype(np.uint16) # scaled integers, shape C x H X W
-    nodata_vals = src.nodatavals
-    profile = src.profile.copy()
+    if val_acc > best_val_acc:
+      best_val_acc = val_acc
+      torch.save(model.state_dict(), ckpt_path)
 
-with rasterio.open(testing_path_labels) as lbl_src:
-  test_labels = lbl_src.read(1)
-  test_lbl_height, test_lbl_width = test_labels.shape
-
-
-num_bands, height, width = test_img.shape
-
-# build a valid mask (True where pixel is finite and not nodata across all bands)
-valid_mask = np.ones((height, width), dtype=bool)
-for c in range(num_bands):
-    band = test_img[c]
-    nd = nodata_vals[c] if nodata_vals and c < len(nodata_vals) else None
-
-    band_valid = np.isfinite(band)
-    if nd is not None:
-        if np.isnan(nd):
-            band_valid &= ~np.isnan(band)
-        else:
-            band_valid &= band != nd
-    valid_mask &= band_valid
-
-all_valid_coords = np.column_stack(np.where(valid_mask))
-print(f"valid test pixels: {len(all_valid_coords):,}")
-
-test_img = add_s2_spectral_indices(test_img)
-num_bands = test_img.shape[0]
-
-# pad spatial axes with training band mean so borders stay neutral
-padded_test = np.empty(
-    (num_bands, height + 2 * pad, width + 2 * pad), dtype=np.float32
-)
-for c in range(num_bands):
-    mean_val = float(band_mean[c])
-    padded_test[c] = np.pad(
-        test_img[c],
-        pad_width=pad,
-        mode="constant",
-        constant_values=mean_val
+    print(
+        f"Epoch {epoch:02d}/{epochs:02d} | "
+        f"Train Loss: {train_loss:.4f} | Val Acc: {val_acc:.4f}"
     )
 
-# replace any interior nodata pixels with the training mean
-nd = nodata_vals[c] if nodata_vals and c < len(nodata_vals) else None
-
-if nd is not None:
-    if np.isnan(nd):
-      nd_rows, nd_cols = np.where(np.isnan(test_img[c]))
-    else:
-      nd_rows, nd_cols = np.where(test_img[c] == nd)
-    padded_test[c, nd_rows + pad, nd_cols + pad] = mean_val
-
-# Also replace any non-finite interior values (e.g., inf/-inf) with training mean
-bad_rows, bad_cols = np.where(~np.isfinite(test_img[c]))
-if len(bad_rows) > 0:
-    padded_test[c, bad_rows + pad, bad_cols + pad] = mean_val
-
-# Normalize using TRAINING mean and std (never test set stats)
-norm_test_img = (padded_test - band_mean[:, None, None]) / band_std[
-    :, None, None
-]
-
-test_ds = FastPatchDataset(norm_test_img, test_labels, all_valid_coords, patch_size=3)
+  return history, best_val_acc
 
 
-test_loader = DataLoader(
-    test_ds, batch_size=1024, shuffle=False, num_workers=0, pin_memory=False
-)
+def predict_full_raster(
+    model,
+    norm_img,
+    valid_mask,
+    reference_image_path,
+    output_tif_path="outputs/predicted_classes.tif",
+    patch_size=3,
+    batch_size=2048,
+    device=None,
+):
+  """Run batched patch inference over all valid pixels in a padded raster and write a single-band GeoTIFF."""
+  if device is None:
+    device = next(model.parameters()).device
+
+  model.eval()
+  height, width = valid_mask.shape
+  all_valid_coords = np.column_stack(np.where(valid_mask))
+  pred_map = np.full((height, width), fill_value=255, dtype=np.uint8)
+
+  with torch.no_grad():
+    for start in range(0, len(all_valid_coords), batch_size):
+      batch_coords = all_valid_coords[start : start + batch_size]
+      patches = np.stack(
+          [
+              norm_img[:, r : r + patch_size, c : c + patch_size]
+              for r, c in batch_coords
+          ],
+          axis=0,
+      )
+      x_batch = torch.from_numpy(patches).to(device)
+      preds = model(x_batch).argmax(dim=1).cpu().numpy().astype(np.uint8)
+
+      rows = batch_coords[:, 0]
+      cols = batch_coords[:, 1]
+      pred_map[rows, cols] = preds
+
+  out_path = Path(output_tif_path)
+  out_path.parent.mkdir(parents=True, exist_ok=True)
+  with rasterio.open(reference_image_path) as src:
+    out_profile = src.profile.copy()
+    out_profile.update(count=1, dtype="uint8", nodata=255, compress="lzw")
+    with rasterio.open(out_path, "w", **out_profile) as dst:
+      dst.write(pred_map, 1)
+
+  return pred_map
+
+
+def parse_args(argv=None):
+  """Parse CLI arguments so training can be driven from Slurm batch scripts or notebooks."""
+  parser = argparse.ArgumentParser(
+      description="Train and evaluate Sentinel-2 land-cover classifier."
+  )
+  parser.add_argument("--data-dir", type=str, default="../../data/cropped")
+  parser.add_argument("--patch-size", type=int, default=3)
+  parser.add_argument("--batch-size", type=int, default=1024)
+  parser.add_argument("--epochs", type=int, default=4)
+  parser.add_argument("--lr", type=float, default=1e-3)
+  parser.add_argument("--weight-decay", type=float, default=1e-4)
+  parser.add_argument("--dropout", type=float, default=0.2)
+  parser.add_argument("--val-fraction", type=float, default=0.2)
+  parser.add_argument("--block-size", type=int, default=64)
+  parser.add_argument("--seed", type=int, default=42)
+  parser.add_argument("--run-name", type=str, default="best_pixel_patch_cnn")
+  parser.add_argument("--eval-test", action="store_true")
+  parser.add_argument("--save-pred-tif", action="store_true")
+  return parser.parse_args(argv)
+
+
+def main(argv=None):
+  """End-to-end entry point for training, optional raster export, and test evaluation."""
+  args = parse_args(argv)
+  set_seed(args.seed)
+
+  device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+  print(f"using device: {device}")
+
+  t0 = time.time()
+  train_data = prepare_train_val_data(
+      data_dir=args.data_dir,
+      patch_size=args.patch_size,
+      batch_size=args.batch_size,
+      val_fraction=args.val_fraction,
+      block_size=args.block_size,
+      seed=args.seed,
+  )
+
+  model = PixelPatchCNN(
+      in_channels=train_data["num_bands"],
+      num_classes=len(LAND_COVER_CLASSES),
+      dropout=args.dropout,
+  ).to(device)
+
+  ckpt_path = Path("checkpoints") / f"{args.run_name}.pt"
+  history, best_val_acc = train_model(
+      model=model,
+      train_loader=train_data["train_loader"],
+      val_loader=train_data["val_loader"],
+      device=device,
+      epochs=args.epochs,
+      lr=args.lr,
+      weight_decay=args.weight_decay,
+      checkpoint_path=ckpt_path,
+  )
+
+  model.load_state_dict(torch.load(ckpt_path, map_location=device))
+  model.eval()
+
+  if args.save_pred_tif:
+    predict_full_raster(
+        model=model,
+        norm_img=train_data["norm_img"],
+        valid_mask=train_data["valid_mask"],
+        reference_image_path=train_data["image_path"],
+        output_tif_path=f"outputs/{args.run_name}_predicted_classes.tif",
+        patch_size=args.patch_size,
+        device=device,
+    )
+
+  test_summary = None
+  if args.eval_test:
+    test_data = prepare_test_data(
+        band_mean=train_data["band_mean"],
+        band_std=train_data["band_std"],
+        data_dir=args.data_dir,
+        patch_size=args.patch_size,
+        batch_size=args.batch_size,
+    )
+    eval_out = evaluate_model(
+        model=model,
+        test_loader=test_data["test_loader"],
+        classes=LAND_COVER_CLASSES,
+        device=device,
+        verbose=True,
+    )
+    test_summary = {
+        k: (v.tolist() if isinstance(v, np.ndarray) else v)
+        for k, v in eval_out.items()
+    }
+
+  # Save structured run metrics so Jupyter notebooks can plot curves & confusion matrices
+  metrics_path = Path("outputs/metrics") / f"{args.run_name}.json"
+  metrics_path.parent.mkdir(parents=True, exist_ok=True)
+  summary = {
+      "run_name": args.run_name,
+      "config": vars(args),
+      "trainable_params": sum(
+          p.numel() for p in model.parameters() if p.requires_grad
+      ),
+      "elapsed_seconds": round(time.time() - t0, 2),
+      "best_val_acc": float(best_val_acc),
+      "history": history,
+      "test": test_summary,
+  }
+  with open(metrics_path, "w") as f:
+    json.dump(summary, f, indent=2)
+
+  return summary
+
+
+if __name__ == "__main__":
+  main()
