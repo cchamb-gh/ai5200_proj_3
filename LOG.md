@@ -31,5 +31,24 @@ Add map viewer notebook to ensure I can see and explore the S2 imagery and the D
 Fix artifacts along edges of label rasters. They're reporting zero for their nodata value, but zero is a valid class (water). Trim off the edges.
 
 
+## 2026-12-06 - Change 6 - # 
+
+Input Augmentation: add 5 spectral indices that are relevant to landcover classification. Compare before and after accuracy. Expecting improvement of 1 - 2% in test accuracy in general with possibly better accuracy in the land/water boundaries.
+
+    After:
+    ```
+    starting epoch  1
+    train loss 0.23972721517768586
+    Epoch 01/04 | Train Loss: 0.2397 | Val Acc: 0.8796
+    starting epoch  2
+    train loss 0.20922222921978412
+    Epoch 02/04 | Train Loss: 0.2092 | Val Acc: 0.8802
+    starting epoch  3
+    train loss 0.20198797997512266
+    Epoch 03/04 | Train Loss: 0.2020 | Val Acc: 0.8804
+    starting epoch  4
+    train loss 0.19757623259337823
+    Epoch 04/04 | Train Loss: 0.1976 | Val Acc: 0.8896
+    ```
 
 
