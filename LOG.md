@@ -31,7 +31,7 @@ Add map viewer notebook to ensure I can see and explore the S2 imagery and the D
 Fix artifacts along edges of label rasters. They're reporting zero for their nodata value, but zero is a valid class (water). Trim off the edges.
 
 
-## 2026-12-06 - Change 6 - # 
+## 2026-12-06 - Change 6 - #e2f89c2d 
 
 Input Augmentation: add 5 spectral indices that are relevant to landcover classification. Compare before and after accuracy. Expecting improvement of 1 - 2% in test accuracy in general with possibly better accuracy in the land/water boundaries.
 
@@ -68,3 +68,6 @@ Input Augmentation: add 5 spectral indices that are relevant to landcover classi
     8  snow and ice                 213    0.0000        N/A
 
     Macro-Averaged Recall: 0.3245
+
+Confusion matrix shows I did even better than Google Dynamic World on my test image because it had mislabeled some pixels as snow/ice, but the image was from summer in Tennessee. My model didn't make that mistake.
+
