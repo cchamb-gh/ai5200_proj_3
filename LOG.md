@@ -51,4 +51,20 @@ Input Augmentation: add 5 spectral indices that are relevant to landcover classi
     Epoch 04/04 | Train Loss: 0.1976 | Val Acc: 0.8896
     ```
 
+    Overall Accuracy: 0.8680 (86.80%) | 3,179,689/3,663,392 pixels
 
+### On the test image:
+
+    ID  Class                    Support    Recall  Precision
+    ---------------------------------------------------------
+    0  water                    637,963    0.9601     0.9724
+    1  trees                  2,503,396    0.9928     0.8590
+    2  grass                    307,473    0.0868     0.6115
+    3  flooded vegetation         1,995    0.0000     0.0000
+    4  crops                     86,129    0.0837     0.6017
+    5  shrub and scrub           27,440    0.0270     0.1521
+    6  built                     71,644    0.5878     0.5830
+    7  bare                      27,139    0.1822     0.6848
+    8  snow and ice                 213    0.0000        N/A
+
+    Macro-Averaged Recall: 0.3245
