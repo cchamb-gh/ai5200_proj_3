@@ -4,7 +4,9 @@ Spent some time getting data downloaded onto my laptop. Needed to use GEE to get
 
 https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2_SR_HARMONIZED#bands
 
-https://developers.google.com/earth-engine/tutorials/community/introduction-to-dynamic-world-pt-1
+https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_DYNAMICWORLD_V1
+
+tutorial: https://developers.google.com/earth-engine/tutorials/community/introduction-to-dynamic-world-pt-1
 
 
 ## 2026-12-04 - Change 2 - #
@@ -19,5 +21,11 @@ https://docs.pytorch.org/tutorials/beginner/blitz/cifar10_tutorial.html
 ## 2026-12-05 - Change 3 - #
 
 Using torch canvas to learn the tool and to reconstruct the ResCNN from slide 7 in Week 9.1
+
+## 2026-12-05 - Change 4 - #
+
+Add map viewer notebook to ensure I can see and explore the S2 imagery and the Dynamic World labels
+
+
 
 
