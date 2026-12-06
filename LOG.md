@@ -26,6 +26,10 @@ Using torch canvas to learn the tool and to reconstruct the ResCNN from slide 7 
 
 Add map viewer notebook to ensure I can see and explore the S2 imagery and the Dynamic World labels
 
+## 2026-12-05 - Change 5 - #
+
+Fix artifacts along edges of label rasters. They're reporting zero for their nodata value, but zero is a valid class (water). Trim off the edges.
+
 
 
 
