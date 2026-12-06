@@ -18,23 +18,65 @@ Clay Chambers
 ---
 ## Instal, Train, and Run commands
 
+### Install
+
+    pip install git+https://github.com/cchamb-gh/ai5200_proj_3
+
+### Run
+
+# TODO run instructions
+
 ---
 
 ## Problem
 
-What the model predicts, and why it's worth doing.
+Analysis-ready satellite imagery is readily available and free to the public from several global agencies including NASA, ESA, and JAXA. To faciliate using that imagery in machine learning applications, it's often helpful to have accompanying landcover classification data to segment the imagery into classes like trees, grass, developed, bare ground, water, etc.
+
+There are a few pre-built landcover products already available:
+
+- WorldCover - https://esa-worldcover.org/en - works very well but hasn't been updated since 2021
+- ESRI Land Cover - https://www.arcgis.com/home/item.html?id=cfcb7609de5f478eb7666240902d4d3d#overview - has global coverage and is updated annually, but it seems to smooth out cover areas missing smaller pockets of landcover. Some areas of sparse trees get classified as rangeland, for example.
+- Annual National Land Cover Database - https://www.usgs.gov/centers/eros/science/national-land-cover-database - updated annually but only covers USA
+- Google Dynamic World - https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_DYNAMICWORLD_V1 - updated as a time series; reflects seasonal changes well, but difficult to download in bulk.
+
+For my project, I want to build a landcover classifier that's comparable to the products above using what I've learned in AI 5200. Assuming I've already got S2 imagery downloaded, I want to run a classifier on that data rather than downloading labels from a different source. I don't expect to beat the industry-standard products, but I may get close on a small scale.
+
+Then I'll compare my model to a generalist model not built specifically for landcover classification. 
+
 
 ## Data
 
-The source, its size, and how you split into training, validation, and test sets
+For this experiment, I'll use freely available Sentinel-2 Harmonized Surface Reflectance imagery, which can be downloaded from Google Earth Engine. (The data is also available from ESA via Copernicus, but I'll use GEE for convenience.) The imagery will be a composite from mid- to late-summer 2026.
+
+https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2_SR_HARMONIZED
+
+For my labeled training data, I'll use Google's Dynamic World data set with a date window that matches my S2 imagery download.
+
+https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_DYNAMICWORLD_V1
+
+Both datasets are downloaded in 10m resolution.
+
+
+# TODO: The source, its size, and how you split into training, validation, and test sets
 
 ## Metric
 
-How success is measured
+Measure overall accuracy for the test areas. Then measure class-specific accuracy to ensure all classes meet expectations.
 
 ## Work that influenced your approach
 
+https://rangelands.app/products#cover
+
+https://essd.copernicus.org/articles/14/1735/2022/
+
+https://besjournals.onlinelibrary.wiley.com/doi/10.1111/2041-210X.13564
+
+https://livingatlas.arcgis.com/landcover/
+
+
 How others have solved this problem or similar ones
+
+
 
 ## Specialist Model
 
