@@ -71,3 +71,10 @@ Input Augmentation: add 5 spectral indices that are relevant to landcover classi
 
 Confusion matrix shows I did even better than Google Dynamic World on my test image because it had mislabeled some pixels as snow/ice, but the image was from summer in Tennessee. My model didn't make that mistake.
 
+
+## 2026-12-06 - Change 7 - #26d0e6e1
+
+Once I had the model training and running with test data at an acceptable rate, I switched gears to project organization in preparation for larger HPC runs. I updated README. Then I used AI to help separate all the code in my "one big jupyter notebook" into separate train, model, evaluate scripts that can be driven from CLI or notebook. Delegating that aspect of code organization will allow me to focus on the training regimen and specialist model design.
+
+I started populating the README with the key info about what problem I'm solving, other approaches to this problem, where the data is from, etc.
+

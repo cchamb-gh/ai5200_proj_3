@@ -16,13 +16,15 @@ from src.model_api.evaluate import (
     summarize_confusion_matrix,
 )
 from src.model_api.model_specialist import PixelPatchCNN
-from src.model_api.train import (
-    main as run_training,
-    parse_args,
-    predict_full_raster,
-    set_seed,
-    train_model,
-)
+
+# import the training functions in my classes and notebooks
+# from src.model_api.train import (
+#     main as run_training,
+#     parse_args,
+#     predict_full_raster,
+#     set_seed,
+#     train_model,
+# )
 
 __all__ = [
     "FastPatchDataset",

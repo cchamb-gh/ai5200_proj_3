@@ -26,6 +26,8 @@ Clay Chambers
 
 # TODO run instructions
 
+    python -m src.model_api.train --run-name spec_p3_s42 --data-dir data/cropped
+
 ---
 
 ## Problem
@@ -102,3 +104,16 @@ Test performance, parameters trained and compute used for both models.
 performance against training-set size (e.g. 10, 25, 50%, etc. of the data)
 
 ## Interpretation
+
+## Generative AI Use
+
+The author acknowledge the utilization of [Gemini](https://gemini.google.com), a language model developed by Google, in the preparation of this assignment. Gemini was employed in the following manner(s) within this assignment:
+- brainstorming
+- Q&A about foundation models
+- after prototyping, Gemini was used in reorganizing a large, monolithic jupyter notebook into reusable components
+- generating code for these parts:
+    - command line argument handling
+    - plotting loss curves
+    - creating confusing matrix plot
+    - pip installation troubleshooting
+    - reading and writing GeoTIFF data

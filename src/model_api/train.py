@@ -161,7 +161,7 @@ def parse_args(argv=None):
   parser.add_argument("--dropout", type=float, default=0.2)
   parser.add_argument("--val-fraction", type=float, default=0.2)
   parser.add_argument("--block-size", type=int, default=64)
-  parser.add_argument("--seed", type=int, default=42)
+  parser.add_argument("--seed", type=int, default=38506)
   parser.add_argument("--run-name", type=str, default="best_pixel_patch_cnn")
   parser.add_argument("--eval-test", action="store_true")
   parser.add_argument("--save-pred-tif", action="store_true")

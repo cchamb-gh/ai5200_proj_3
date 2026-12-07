@@ -196,9 +196,20 @@ def pad_and_normalize_image(
   norm_img = (padded_img - band_mean[:, None, None]) / band_std[:, None, None]
   return norm_img
 
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def resolve_data_dir(data_dir="data/cropped"):
+  """Resolve data_dir against CWD first, then repository root, so CLI, notebooks, and sbatch all work."""
+  p = Path(data_dir)
+  if p.is_absolute():
+    return p.resolve()
+  if (Path.cwd() / p).exists():
+    return (Path.cwd() / p).resolve()
+  return (REPO_ROOT / p).resolve()
 
 def prepare_train_val_data(
-    data_dir="../../data/cropped",
+    data_dir="data/cropped",
     patch_size=3,
     batch_size=1024,
     val_fraction=0.2,
@@ -207,7 +218,7 @@ def prepare_train_val_data(
     num_workers=0,
 ):
   """Load training rasters, compute spectral indices, fit train-only normalization stats, and build train/val DataLoaders."""
-  data_path = Path(data_dir)
+  data_path = resolve_data_dir(data_dir)
   training_path_s2 = Path(data_path, "training_s2.tif")
   training_path_labels = Path(data_path, "training_labels.tif")
 
@@ -309,13 +320,13 @@ def prepare_train_val_data(
 def prepare_test_data(
     band_mean,
     band_std,
-    data_dir="../../data/cropped",
+    data_dir="data/cropped",
     patch_size=3,
     batch_size=1024,
     num_workers=0,
 ):
   """Load test rasters, compute spectral indices, pad/normalize using TRAINING stats, and build test DataLoader."""
-  data_path = Path(data_dir)
+  data_path = resolve_data_dir(data_dir)
   testing_path_s2 = Path(data_path, "testing_s2.tif")
   testing_path_labels = Path(data_path, "testing_labels.tif")
 
