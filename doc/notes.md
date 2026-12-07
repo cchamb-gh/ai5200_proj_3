@@ -35,3 +35,23 @@ gcloud storage ls -l gs://ai5200_proj3_bucket/dw_run_01/
 gcloud storage cp -r gs://ai5200_proj3_bucket/dw_run_01/ data\
 
 ## setup google earth engine project
+
+
+# Monday
+- download new AOIs from GEE
+- get data onto HPC
+- loss curves
+- sample data from multiple AOIs
+- generalist model!
+
+
+
+# Generalist
+pip install timm peft
+
+python -c "import torch; from torchvision.models import resnet18, ResNet18_Weights; dev = 'cuda' if torch.cuda.is_available() else 'cpu'; m = resnet18(weights=ResNet18_Weights.DEFAULT).to(dev).eval(); x = torch.randn(2, 3, 64, 64, device=dev); y = m(x); print('Device:', dev, 'Output shape:', y.shape)"
+
+python -c "import torchvision; from PIL import Image; print('OK')"
+
+mamba create -n s2-cuda pytorch-gpu=2.13  torchvision pillow numpy rasterio ipykernel -y
+

@@ -93,3 +93,7 @@ https://www.jessetnroberts.com/torch-canvas/#zip=rVbLjuI4FP0VdFfdJVcpbyCLWfS-5wd
 Tweaking model from the initial simple model Gemini proposed to something even simpler as a baseline. Added BareBones CNN. Even barebones is predicting with over 90% accuracy. maybe that's just because most of the area is easy to predict? or maybe 64 channels captures a lot of detail?  I may need to measure each category's performance rather than having a single accuracy metric.
 
 Also updated GEE download script to get more data.
+
+## 2026-12-07 - Change 9 - #
+
+Working on generalist. Looks like ResNet18 is a simple one to begin with and has pre-trained weights. Adapting it to my sentinel-2 task.
