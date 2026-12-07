@@ -78,3 +78,18 @@ Once I had the model training and running with test data at an acceptable rate, 
 
 I started populating the README with the key info about what problem I'm solving, other approaches to this problem, where the data is from, etc.
 
+With the intro CNN, I get these values with an 80/20 train/val split:
+train loss 0.24864692459567475
+Epoch 01/02 | Train Loss: 0.2486 | Val Acc: 0.9127
+starting epoch  2
+train loss 0.2268604905318973
+Epoch 02/02 | Train Loss: 0.2269 | Val Acc: 0.9140
+
+https://www.jessetnroberts.com/torch-canvas/#zip=rVbLjuI4FP0VdFfdJVcpbyCLWfS-5wdarchJnOAi8U3ZJhUo8e8j80hsQlFS96wIJsfn3Ne5fICgLYMUfmLJmggIqH2bY6Mg_QAG6YpAmXEBaRAEBCpI1wQQUt8jwEVWbKgQzLzsLwnkVDHrKIkIiF2bFQ1ViilI10cCAkvz-OsDeAkpiJCt-qQFAnrfGRlcdDsNBAZI_ch_iQjsIU08j0BHJW1Psi6KByN2Q08wRhaWHLIIySI0l3LdmJ_heCQjYxXoajkxFij6W8I4SGxCE78TLgHcaUhvIiawhRQMr9KSl-ZyH8w95eUp51RBWtFGMQJaUqE6VKwcjy6BGUW-rZ5AT-VtGBs_apspDIGyvQ0jigM7jC0XBvqD6mLzL8o2KIFAyds7gdQSd506lZ-ZT6Phos4Qfa3uNXmN2aSOFrOihsuVLa4yOZas2Y2anu-yDA5NI7dR8riWoRfNankb7p1qPgX_az2DLzPW-YF-f5gxP07-PmN9HLx6E00pscP5xD0nDlUHqfcSjAFNoC_Ihm2-jCeyhgtG5YzLj7xZhb7dFOP7U_gUjpWybeVaBi13zJgSNy-UrKK7xig0BxmV9VnkgUnMnLKZL9kFdQqIOd1eFV8W7lB7yWEKEnf6joU9B350x8NusmhdGwWci-7xfAeh9yfzfWrtv53wKOZDYNW2Q2xu9a3u2Q_t68tk-fZkjYNlmlPxw3XaHotYxq9KTCIkOy-EWx1OL1OtmTQ9xhbFYrN4Xzz_s2CLb6fn7xfya0JQs2tfPJJBVzLprT5Hpc4awuVnDXCa3kKiUhkTWmK3BwItnnJR856ZqBqasyZTLaLecHFpYV4LlCzjomTD-aRkjaYmXS8md--M1xt9yV5L1TbrJOYmsS9-fD066f6s84quXSd3V3IUjuGs77Xz3l7J7vW_CbCytnc_C-s3GZubK4mt-2cAnU3dodSQeqNEFvI33axt5LjU0VmOc-QW91rYyHGPorO45sj2ILZbGznuOHR20Ry57_t1ZSNHE0bHJmfIyPNjkdvI0VHR8Z45MsRD29vIcVWiYy9zZCSCfLCQkxOhs6jmyMRf073NOe40dCxjjlypfL2zOUd3QWfO58i191banTBZAjqpniNzPkTl57kdh3qOLIeqbmzOcWLuIX3T-1e7_fWbQN5gsTVjcyTAhvNLH8fjfw
+
+
+## 2026-12-06 - Change 8 - #
+
+Tweaking model from the initial simple model Gemini proposed to something even simpler as a baseline. Added BareBones CNN. Even barebones is predicting with over 90% accuracy. maybe that's just because most of the area is easy to predict? or maybe 64 channels captures a lot of detail?  I may need to measure each category's performance rather than having a single accuracy metric.
+
+Also updated GEE download script to get more data.

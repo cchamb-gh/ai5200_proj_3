@@ -82,7 +82,34 @@ How others have solved this problem or similar ones
 
 ## Specialist Model
 
+With a specialist approach, we can take what we know of the natural world and satellite imagery to build a model that can pick up on key differences and similarities between pixels.
+
+We know that water, vegetation, bare earth, roads, buildings all have different spectral signatures. For example, a living tree has leaves filled with chlorophyl that the tree uses for photosynthesis. When the chlorophyl is active, it absorbs energy from the sun in the red wavelength, but it will reflect energy in the green and near-infrared wavelengths. The living leaves appear green. When the leaves turn dormant or die, the chlorophyl no longer absorbs red wavelength, which causes the appearance of the leaf to change color. We see the leaf as yellow, red, orange, brownn. Imagery satellites measure reflectance in discrete wavelengths. We can look at the ratio of those wavelengths to determine whether the reflectance indicates active photosynthesis (where red is absorbed but NIR is reflected) or just a painted green surface (where red and NIR are absorbed at the same rate).
+
+We also know that pixels that exist near each other have a high correlation. We'll evaluate each pixel in the context of a patch, which can be 3x3, 5x5, 7x7, or higher. 
+
+### Data Augmentation
+
+We normally think of imagery in terms of visible wavelengths. Usually that takes the form of combining three channels: red, green, and blue.
+
+Sentinel-2 Harmonized Surfance Reflectance imagery, on the other hand, includes both visible and invisible wavelengths. 
+
+#### TODO: put band descriptions here
+
+Although the individual bands are useful, we can tell a lot more by looking at the proportional relationship of certain bands in the form of spectral indices. The most well known is NDVI, Normalized Difference Vegetation Index.
+
+$$
+NDVI = \frac{NIR - Red}{NIR + Red}
+$$
+
+High NDVI indicates dense, healthy vegetation, which absorbs red light but reflects NIR. An NDVI near zero usually indicates bare ground, sand, or buildings. A negative NDVI indicates water, snow, or clouds.
+
+
+#### TODO: mention other spectral index bands here
+
 - The architecture and how each design choice follows from the data.
+
+I started with the simplest CNN I could make, which is basically 
 - the task and its invariances
 - how I trained it
     - augmentation

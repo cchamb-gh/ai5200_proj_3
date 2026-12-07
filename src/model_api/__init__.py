@@ -15,7 +15,7 @@ from src.model_api.evaluate import (
     evaluate_model,
     summarize_confusion_matrix,
 )
-from src.model_api.model_specialist import PixelPatchCNN
+from src.model_api.model_specialist import BasicCNN
 
 # import the training functions in my classes and notebooks
 # from src.model_api.train import (
@@ -29,7 +29,7 @@ from src.model_api.model_specialist import PixelPatchCNN
 __all__ = [
     "FastPatchDataset",
     "LAND_COVER_CLASSES",
-    "PixelPatchCNN",
+    "BasicCNN",
     "add_s2_spectral_indices",
     "build_valid_mask",
     "compute_confusion_matrix_gpu",

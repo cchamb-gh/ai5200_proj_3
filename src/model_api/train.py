@@ -15,7 +15,7 @@ from src.model_api.data import (
     prepare_train_val_data,
 )
 from src.model_api.evaluate import evaluate_model
-from src.model_api.model_specialist import PixelPatchCNN
+from src.model_api.model_specialist import BasicCNN, Model3, BareBones
 
 
 def set_seed(seed=42):
@@ -70,7 +70,7 @@ def train_model(
       train_total += len(y_batch)
 
     train_loss /= max(train_total, 1)
-    print("train loss", train_loss)
+    # print("train loss", train_loss)
 
     # --- Validate ---
     model.eval()
@@ -186,10 +186,22 @@ def main(argv=None):
       seed=args.seed,
   )
 
-  model = PixelPatchCNN(
-      in_channels=train_data["num_bands"],
-      num_classes=len(LAND_COVER_CLASSES),
-      dropout=args.dropout,
+  # model = BasicCNN(
+  #     in_channels=train_data["num_bands"],
+  #     num_classes=len(LAND_COVER_CLASSES),
+  #     dropout=args.dropout,
+  # ).to(device)
+
+  # model = Model3(
+  #   in_channels=train_data["num_bands"],
+  #   num_classes=len(LAND_COVER_CLASSES),
+  #   dropout=args.dropout,
+  # ).to(device)
+
+  model = BareBones(
+    in_channels=train_data["num_bands"],
+    num_classes = len(LAND_COVER_CLASSES),
+    base_channels=32
   ).to(device)
 
   ckpt_path = Path("checkpoints") / f"{args.run_name}.pt"

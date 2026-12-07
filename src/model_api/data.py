@@ -162,8 +162,6 @@ def pad_and_normalize_image(
       (num_bands, height + 2 * pad, width + 2 * pad), dtype=np.float32
   )
 
-  # Original loop only iterated len(nodata_vals) (12), leaving derived index bands (12..16) uninitialized:
-  # for c in range(len(nodata_vals)):
   for c in range(num_bands):
     mean_val = float(band_mean[c])
     padded_img[c] = np.pad(
@@ -262,6 +260,7 @@ def prepare_train_val_data(
   band_std = np.zeros(num_bands, dtype=np.float32)
 
   # get means and stdevs for training set only (avoid leaking validation stats)
+  print("Means and Std Devs for the training data\n-------------------------------------------")
   for c in range(num_bands):
     vals = img_all[c][train_mask]
     band_mean[c] = vals.mean()
