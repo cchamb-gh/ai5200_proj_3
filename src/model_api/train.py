@@ -9,15 +9,15 @@ import rasterio
 import torch
 import torch.nn as nn
 
-from src.model_api.data import (
+from model_api.data import (
     LAND_COVER_CLASSES,
     prepare_test_data,
     prepare_train_val_data,
 )
-from src.model_api.evaluate import evaluate_model
-from src.model_api.model_specialist import BasicCNN, Model3, BareBones
-from src.model_api.model_generalist import GeneralistPatchCNN
-from src.model_api.model_generalist import GeneralistPatchCNN
+from model_api.evaluate import evaluate_model
+from model_api.model_specialist import BasicCNN, Model3, BareBones
+from model_api.model_generalist import GeneralistPatchCNN
+from model_api.model_generalist import GeneralistPatchCNN
 
 
 def set_seed(seed=38506):
