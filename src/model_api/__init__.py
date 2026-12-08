@@ -1,6 +1,6 @@
 """Public API for Sentinel-2 per-pixel land-cover classification."""
 
-from src.model_api.data import (
+from model_api.data import (
     FastPatchDataset,
     LAND_COVER_CLASSES,
     add_s2_spectral_indices,
@@ -10,12 +10,12 @@ from src.model_api.data import (
     prepare_test_data,
     prepare_train_val_data,
 )
-from src.model_api.evaluate import (
+from model_api.evaluate import (
     compute_confusion_matrix_gpu,
     evaluate_model,
     summarize_confusion_matrix,
 )
-from src.model_api.model_specialist import BasicCNN
+from model_api.model_specialist import BasicCNN
 
 # import the training functions in my classes and notebooks
 # from src.model_api.train import (

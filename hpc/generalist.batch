@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+#SBATCH --job-name=s2_convnext
+#SBATCH --partition=gpu
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=32G
+#SBATCH --gres=gpu:1
+#SBATCH --time=04:00:00
+#SBATCH --output=logs/%x_%j.out
+#SBATCH --error=logs/%x_%j.err
+
+set -euo pipefail
+
+# --- 1. Environment & Caches ---
+# Adjust module load or conda/mamba activation to match your cluster's setup
+# module load miniforge3
+# conda activate s2-cuda
+
+export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK:-4}"
+export MKL_NUM_THREADS="${SLURM_CPUS_PER_TASK:-4}"
+export PYTHONNOUSERSITE=1
+
+mkdir -p logs checkpoints outputs/metrics
+
+# --- 2. Install Package From GitHub ---
+# Replace <YOUR_GITHUB_REPO_URL> (and optional @branch_or_tag) with your repo URL
+REPO_URL="https://github.com/<YOUR_ORG_OR_USER>/<YOUR_REPO>.git"
+pip install --no-build-isolation --no-deps --upgrade "git+${REPO_URL}"
+
+# --- 3. Run Configurations ---
+DATA_DIR="data/cropped"
+PATCH_SIZE=3
+UPSAMPLE_SIZE=64
+BATCH_SIZE=1024
+EPOCHS=20
+RUN_PREFIX="convnext_p${PATCH_SIZE}_u${UPSAMPLE_SIZE}"
+
+# A) Freeze-backbone run (trains channel adapter + ConvNeXt classifier head only)
+python -m src.model_api.train \
+  --run-name "${RUN_PREFIX}_frozen" \
+  --model-type generalist \
+  --freeze-backbone \
+  --data-dir "${DATA_DIR}" \
+  --patch-size "${PATCH_SIZE}" \
+  --upsample-size "${UPSAMPLE_SIZE}" \
+  --batch-size "${BATCH_SIZE}" \
+  --epochs "${EPOCHS}"
+
+# B) Full fine-tuning run (updates backbone weights alongside adapter and head)
+python -m src.model_api.train \
+  --run-name "${RUN_PREFIX}_finetune" \
+  --model-type generalist \
+  --data-dir "${DATA_DIR}" \
+  --patch-size "${PATCH_SIZE}" \
+  --upsample-size "${UPSAMPLE_SIZE}" \
+  --batch-size "${BATCH_SIZE}" \
+  --epochs "${EPOCHS}"
