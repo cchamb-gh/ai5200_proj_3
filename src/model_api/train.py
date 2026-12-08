@@ -17,8 +17,10 @@ from src.model_api.data import (
 from src.model_api.evaluate import evaluate_model
 from src.model_api.model_specialist import BasicCNN, Model3, BareBones
 from src.model_api.model_generalist import GeneralistPatchCNN
+from src.model_api.model_generalist import GeneralistPatchCNN
 
 
+def set_seed(seed=38506):
 def set_seed(seed=38506):
   """Fix random seeds across Python, NumPy, and PyTorch for reproducible runs."""
   random.seed(seed)
@@ -173,6 +175,7 @@ def parse_args(argv=None):
       description="Train and evaluate Sentinel-2 land-cover classifier."
   )
   parser.add_argument("--data-dir", type=str, default="data/cropped")
+  parser.add_argument("--data-dir", type=str, default="data/cropped")
   parser.add_argument("--patch-size", type=int, default=3)
   parser.add_argument("--batch-size", type=int, default=1024)
   parser.add_argument("--epochs", type=int, default=4)
@@ -185,6 +188,35 @@ def parse_args(argv=None):
   parser.add_argument("--run-name", type=str, default="best_pixel_patch_cnn")
   parser.add_argument("--eval-test", action="store_true")
   parser.add_argument("--save-pred-tif", action="store_true")
+  parser.add_argument(
+    "--model-type",
+    type=str,
+    default="specialist",
+    choices=["specialist", "generalist"],
+    help="Model family to train: specialist CNN or generalist backbone.",
+  )
+  parser.add_argument(
+    "--freeze-backbone",
+    action="store_true",
+    help=(
+        "Freeze pretrained generalist backbone weights; train adapter and head"
+        " only."
+    ),
+  )
+  parser.add_argument(
+      "--no-pretrained",
+      action="store_true",
+      help="Initialize generalist backbone with random weights instead of pretrained.",
+  )
+  parser.add_argument(
+      "--upsample-size",
+      type=int,
+      default=64,
+      help=(
+          "Spatial size (H=W) to resize small patches before the generalist"
+          " backbone."
+      ),
+)
   parser.add_argument(
     "--model-type",
     type=str,
@@ -234,6 +266,7 @@ def main(argv=None):
       block_size=args.block_size,
       seed=args.seed,
 
+
   )
 
   if args.model_type == "generalist":
@@ -260,6 +293,31 @@ def main(argv=None):
   #   base_channels=32
   # ).to(device)
 
+  if args.model_type == "generalist":
+    model = GeneralistPatchCNN(
+        in_channels=train_data["num_bands"],
+        num_classes=len(LAND_COVER_CLASSES),
+        pretrained=not args.no_pretrained,
+        upsample_size=args.upsample_size,
+    ).to(device)
+    if args.freeze_backbone:
+      model.set_backbone_trainable(False)
+  else:
+    # Your existing specialist CNN constructor
+    model = BareBones(
+        in_channels=train_data["num_bands"],
+        num_classes=len(LAND_COVER_CLASSES),
+        patch_size=args.patch_size,
+    ).to(device)
+
+
+  # model = BareBones(
+  #   in_channels=train_data["num_bands"],
+  #   num_classes = len(LAND_COVER_CLASSES),
+  #   base_channels=32
+  # ).to(device)
+
+    # model = BasicCNN(
     # model = BasicCNN(
   #     in_channels=train_data["num_bands"],
   #     num_classes=len(LAND_COVER_CLASSES),
