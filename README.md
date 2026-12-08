@@ -1,21 +1,7 @@
 # AI 5200 - Project 3: Specialist vs Generalist
 Clay Chambers
 ---
-## Submission Checklist
 
-- [ ] Code
-    - [X] data prep
-    - [X] specialist model
-    - [X] generalist model
-    - [X] specialist training
-    - [X] generalist training
-    - [ ] evaluation
-    - [X] HPC scripts
-    - [X] seed constants
-- [ ] trained weights
-- [ ] submit github URL on Canvas
-
----
 ## Instal, Train, and Run commands
 
 ### Install
@@ -55,7 +41,7 @@ Some of the existing products and their limitations:
 - Annual National Land Cover Database - https://www.usgs.gov/centers/eros/science/national-land-cover-database - updated annually but only covers USA
 - Google Dynamic World - https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_DYNAMICWORLD_V1 - parametric land cover layer that works really well for custom date ranges. Classifies well, but it can be difficult to download in bulk for larger areas of interest.
 
-For this project, I propose to build and train my own Deep Learning network for the task as well as fine tuning a imagery classification foundation model. Then I'll compare results to Google's Dynamic World land cover product. If I can get comparable results to Google Dynamic World from a model built exclusively from imagery, this project will be a success.
+For this project, I propose to build and train my own Deep Learning network for the task as well as fine tuning an imagery classification foundation model. Then I'll compare results to Google's Dynamic World land cover product. If I can get comparable results to Google Dynamic World from a model built exclusively from imagery, this project will be a success.
 
 
 ## Data
@@ -149,9 +135,9 @@ The convolutional layers take those 17 input channels in patches of 3x3 or 5x5 a
 
 ### Data Augmentation
 
-With satellite imagery, we're not limited to the visible bands of red, green, and blue. A lot of information is captured through invisible bands like near-infrared and short wave infrared bands. Each of those are available in the S2 geotiffs. Each band is valuable either as a standalone channel or when used in combination and propotion to the other bands.
+With satellite imagery, we're not limited to the visible bands of red, green, and blue. A lot of information is captured through invisible bands like near-infrared and short wave infrared bands. Each of those are available in the S2 geotiffs. Each band is valuable either as a standalone channel or when used in combination and proportion to the other bands.
 
-For example, we can calcualte a spectral index called NDVI (Normalized Difference Vegetation Index) from the red and near infrared bands.
+For example, we can calculate a spectral index called NDVI (Normalized Difference Vegetation Index) from the red and near infrared bands.
 
 $$
 NDVI = \frac{NIR - Red}{NIR + Red}
@@ -214,7 +200,7 @@ To truly get an idea of how effective a landcover mask is, you'd need to predict
 
 ## Conclusion
 
-Althought land cover classification is a well studied problem, there's room for customization and improvment. In my limited test, I showed that a small model trained on a relatively small area is useful and could be a viable solution for some use cases where a pre-built land cover product isn't readily available.
+Although land cover classification is a well studied problem, there's room for customization and improvement. In my limited test, I showed that a small model trained on a relatively small area is useful and could be a viable solution for some use cases where a pre-built land cover product isn't readily available.
 
 
 ## Generative AI Use
