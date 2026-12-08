@@ -278,7 +278,7 @@ def main(argv=None):
       checkpoint_path=ckpt_path,
   )
 
-  ckpt = torch.load(ckpt_path, map_location=device)
+  ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
   model.load_state_dict(ckpt["model_state_dict"])
   model.eval()
 
