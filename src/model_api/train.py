@@ -15,9 +15,8 @@ from model_api.data import (
     prepare_train_val_data,
 )
 from model_api.evaluate import evaluate_model
-from model_api.model_specialist import BasicCNN, Model3, BareBones
 from model_api.model_generalist import GeneralistPatchCNN
-from model_api.model_generalist import GeneralistPatchCNN
+from model_api.model_specialist import BareBones, BasicCNN, Model3
 
 
 def set_seed(seed=38506):
@@ -40,7 +39,7 @@ def train_model(
     checkpoint_path="checkpoints/best_pixel_patch_cnn.pt",
     band_mean=None,
     band_std=None,
-    ckpt_meta=None
+    ckpt_meta=None,
 ):
   """Train model with AdamW, evaluate on val_loader each epoch, save best weights, and return history."""
   ckpt_path = Path(checkpoint_path)
@@ -61,7 +60,6 @@ def train_model(
     train_loss = 0.0
     train_total = 0
     for x_batch, y_batch in train_loader:
-      # print("getting batch")
       x_batch = x_batch.to(device, non_blocking=True)
       y_batch = y_batch.to(device, non_blocking=True)
 
@@ -75,7 +73,6 @@ def train_model(
       train_total += len(y_batch)
 
     train_loss /= max(train_total, 1)
-    # print("train loss", train_loss)
 
     # --- Validate ---
     model.eval()
@@ -174,7 +171,6 @@ def parse_args(argv=None):
       description="Train and evaluate Sentinel-2 land-cover classifier."
   )
   parser.add_argument("--data-dir", type=str, default="data/cropped")
-  parser.add_argument("--data-dir", type=str, default="data/cropped")
   parser.add_argument("--patch-size", type=int, default=3)
   parser.add_argument("--batch-size", type=int, default=1024)
   parser.add_argument("--epochs", type=int, default=4)
@@ -188,24 +184,27 @@ def parse_args(argv=None):
   parser.add_argument("--eval-test", action="store_true")
   parser.add_argument("--save-pred-tif", action="store_true")
   parser.add_argument(
-    "--model-type",
-    type=str,
-    default="specialist",
-    choices=["specialist", "generalist"],
-    help="Model family to train: specialist CNN or generalist backbone.",
+      "--model-type",
+      type=str,
+      default="specialist",
+      choices=["specialist", "generalist"],
+      help="Model family to train: specialist CNN or generalist backbone.",
   )
   parser.add_argument(
-    "--freeze-backbone",
-    action="store_true",
-    help=(
-        "Freeze pretrained generalist backbone weights; train adapter and head"
-        " only."
-    ),
+      "--freeze-backbone",
+      action="store_true",
+      help=(
+          "Freeze pretrained generalist backbone weights; train adapter and head"
+          " only."
+      ),
   )
   parser.add_argument(
       "--no-pretrained",
       action="store_true",
-      help="Initialize generalist backbone with random weights instead of pretrained.",
+      help=(
+          "Initialize generalist backbone with random weights instead of"
+          " pretrained."
+      ),
   )
   parser.add_argument(
       "--upsample-size",
@@ -215,36 +214,7 @@ def parse_args(argv=None):
           "Spatial size (H=W) to resize small patches before the generalist"
           " backbone."
       ),
-)
-  parser.add_argument(
-    "--model-type",
-    type=str,
-    default="specialist",
-    choices=["specialist", "generalist"],
-    help="Model family to train: specialist CNN or generalist backbone.",
   )
-  parser.add_argument(
-    "--freeze-backbone",
-    action="store_true",
-    help=(
-        "Freeze pretrained generalist backbone weights; train adapter and head"
-        " only."
-    ),
-  )
-  parser.add_argument(
-      "--no-pretrained",
-      action="store_true",
-      help="Initialize generalist backbone with random weights instead of pretrained.",
-  )
-  parser.add_argument(
-      "--upsample-size",
-      type=int,
-      default=64,
-      help=(
-          "Spatial size (H=W) to resize small patches before the generalist"
-          " backbone."
-      ),
-)
   return parser.parse_args(argv)
 
 
@@ -264,8 +234,6 @@ def main(argv=None):
       val_fraction=args.val_fraction,
       block_size=args.block_size,
       seed=args.seed,
-
-
   )
 
   if args.model_type == "generalist":
@@ -278,67 +246,21 @@ def main(argv=None):
     if args.freeze_backbone:
       model.set_backbone_trainable(False)
   else:
-    # Your existing specialist CNN constructor
     model = BareBones(
         in_channels=train_data["num_bands"],
         num_classes=len(LAND_COVER_CLASSES),
         patch_size=args.patch_size,
     ).to(device)
-
-
-  # model = BareBones(
-  #   in_channels=train_data["num_bands"],
-  #   num_classes = len(LAND_COVER_CLASSES),
-  #   base_channels=32
-  # ).to(device)
-
-  if args.model_type == "generalist":
-    model = GeneralistPatchCNN(
-        in_channels=train_data["num_bands"],
-        num_classes=len(LAND_COVER_CLASSES),
-        pretrained=not args.no_pretrained,
-        upsample_size=args.upsample_size,
-    ).to(device)
-    if args.freeze_backbone:
-      model.set_backbone_trainable(False)
-  else:
-    # Your existing specialist CNN constructor
-    model = BareBones(
-        in_channels=train_data["num_bands"],
-        num_classes=len(LAND_COVER_CLASSES),
-        patch_size=args.patch_size,
-    ).to(device)
-
-
-  # model = BareBones(
-  #   in_channels=train_data["num_bands"],
-  #   num_classes = len(LAND_COVER_CLASSES),
-  #   base_channels=32
-  # ).to(device)
-
-    # model = BasicCNN(
-    # model = BasicCNN(
-  #     in_channels=train_data["num_bands"],
-  #     num_classes=len(LAND_COVER_CLASSES),
-  #     dropout=args.dropout,
-  # ).to(device)
-
-  # model = Model3(
-  #   in_channels=train_data["num_bands"],
-  #   num_classes=len(LAND_COVER_CLASSES),
-  #   dropout=args.dropout,
-  # ).to(device)
-
 
   ckpt_meta = {
-        "run_name": args.run_name,
-        "model_type": args.model_type,
-        "freeze_backbone": args.freeze_backbone,
-        "no_pretrained": args.no_pretrained,
-        "upsample_size": args.upsample_size,
-        "patch_size": args.patch_size,
-        "num_bands": train_data["num_bands"],
-        "num_classes": len(LAND_COVER_CLASSES),
+      "run_name": args.run_name,
+      "model_type": args.model_type,
+      "freeze_backbone": args.freeze_backbone,
+      "no_pretrained": args.no_pretrained,
+      "upsample_size": args.upsample_size,
+      "patch_size": args.patch_size,
+      "num_bands": train_data["num_bands"],
+      "num_classes": len(LAND_COVER_CLASSES),
   }
 
   ckpt_path = Path("checkpoints") / f"{args.run_name}.pt"
