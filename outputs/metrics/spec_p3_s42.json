@@ -1,0 +1,30 @@
+{
+  "run_name": "spec_p3_s42",
+  "config": {
+    "data_dir": "data/cropped",
+    "patch_size": 3,
+    "batch_size": 1024,
+    "epochs": 1,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "dropout": 0.2,
+    "val_fraction": 0.2,
+    "block_size": 64,
+    "seed": 42,
+    "run_name": "spec_p3_s42",
+    "eval_test": false,
+    "save_pred_tif": false
+  },
+  "trainable_params": 85065,
+  "elapsed_seconds": 72.65,
+  "best_val_acc": 0.9149026643841629,
+  "history": {
+    "train_loss": [
+      0.2603607198806102
+    ],
+    "val_acc": [
+      0.9149026643841629
+    ]
+  },
+  "test": null
+}

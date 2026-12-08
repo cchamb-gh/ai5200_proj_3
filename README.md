@@ -112,7 +112,8 @@ The test area is in west Tennessee and is also around 400km^2.
 
 ## Metric
 
-Measure overall accuracy for the test areas. Then measure class-specific accuracy to ensure all classes meet expectations.
+Since land cover classes aren't distributed uniformly, measuring total accuracy alone isn't sufficient. I also need to measure per-class accuracy for the minority class types.
+
 
 ## Work that influenced your approach
 
@@ -183,12 +184,20 @@ ConvNeXt expects RGB images, so I had to add a conv2d layer at the input layer t
 
 
 ## Results
-
-Test performance, parameters trained and compute used for both models.
-
-performance against training-set size (e.g. 10, 25, 50%, etc. of the data)
+![confusion matrix](doc/assets/confusion_matrix_4126cb3.png)
 
 ## Interpretation
+
+The specialist model out-performed the generalist model in this task. It was much faster to train, faster to execute when predicting new areas of interest, and more accurate.
+
+It's possible that a different image classification model like ViT would have worked better, but those are geared more toward whole image classification. It's also possible a pre-trained geospatial specialist model like Prithvi would have done better, but I didn't have time to test further.
+
+I was surprised how well the simple CNN matched the outputs from Google Dynamic World. Although I used a relatively small training area limited to the southeastern US, it may be feasible to train region-specific models on small, labeled areas of interest and apply that to larger areas that share climate and geography.
+
+## Conclusion
+
+Althought land cover classification is a well studied problem, there's room for customization and improvment. In my limited test, I showed that a small model trained on a relatively small area is useful and could be a viable solution for some use cases where a pre-built land cover product isn't readily available.
+
 
 ## Generative AI Use
 
@@ -203,4 +212,3 @@ The author acknowledge the utilization of [Gemini](https://gemini.google.com), a
     - pip installation troubleshooting
     - reading and writing GeoTIFF data
 
-![confusion matrix](doc/assets/confusion_matrix_4126cb3.png)

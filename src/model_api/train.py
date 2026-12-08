@@ -41,7 +41,7 @@ def train_model(
     band_std=None,
     ckpt_meta=None,
 ):
-  """Train model with AdamW, evaluate on val_loader each epoch, save best weights, and return history."""
+  """Train model with AdamW, evaluate loss & accuracy on train and val each epoch, save best weights, and return history."""
   ckpt_path = Path(checkpoint_path)
   ckpt_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -51,13 +51,19 @@ def train_model(
   )
 
   best_val_acc = 0.0
-  history = {"train_loss": [], "val_acc": []}
+  history = {
+      "train_loss": [],
+      "val_loss": [],
+      "train_acc": [],
+      "val_acc": [],
+  }
 
   for epoch in range(1, epochs + 1):
     print("starting epoch ", epoch)
     # --- Train ---
     model.train()
     train_loss = 0.0
+    train_correct = 0
     train_total = 0
     for x_batch, y_batch in train_loader:
       x_batch = x_batch.to(device, non_blocking=True)
@@ -69,25 +75,37 @@ def train_model(
       loss.backward()
       optimizer.step()
 
-      train_loss += loss.item() * len(y_batch)
-      train_total += len(y_batch)
+      batch_size_actual = len(y_batch)
+      train_loss += loss.item() * batch_size_actual
+      train_correct += (logits.argmax(dim=1) == y_batch).sum().item()
+      train_total += batch_size_actual
 
     train_loss /= max(train_total, 1)
+    train_acc = train_correct / max(train_total, 1)
 
     # --- Validate ---
     model.eval()
+    val_loss = 0.0
     val_correct = 0
     val_total = 0
     with torch.no_grad():
       for x_batch, y_batch in val_loader:
         x_batch = x_batch.to(device, non_blocking=True)
         y_batch = y_batch.to(device, non_blocking=True)
-        preds = model(x_batch).argmax(dim=1)
-        val_correct += (preds == y_batch).sum().item()
-        val_total += len(y_batch)
+        logits = model(x_batch)
+        loss = criterion(logits, y_batch)
 
+        batch_size_actual = len(y_batch)
+        val_loss += loss.item() * batch_size_actual
+        val_correct += (logits.argmax(dim=1) == y_batch).sum().item()
+        val_total += batch_size_actual
+
+    val_loss /= max(val_total, 1)
     val_acc = val_correct / max(val_total, 1)
+
     history["train_loss"].append(float(train_loss))
+    history["val_loss"].append(float(val_loss))
+    history["train_acc"].append(float(train_acc))
     history["val_acc"].append(float(val_acc))
 
     if val_acc > best_val_acc:
@@ -112,11 +130,11 @@ def train_model(
 
     print(
         f"Epoch {epoch:02d}/{epochs:02d} | "
-        f"Train Loss: {train_loss:.4f} | Val Acc: {val_acc:.4f}"
+        f"Train Loss: {train_loss:.4f} | Val Loss: {val_loss:.4f} | "
+        f"Train Acc: {train_acc:.4f} | Val Acc: {val_acc:.4f}"
     )
 
   return history, best_val_acc
-
 
 def predict_full_raster(
     model,
