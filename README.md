@@ -184,7 +184,19 @@ ConvNeXt expects RGB images, so I had to add a conv2d layer at the input layer t
 
 
 ## Results
+
+More work is required here to summarize results. I just ran out of time.
+
+
+![specialist loss](doc/assets/spec_model4_p3_curves.png)
+
+![generalist loss](doc/assets/convnext_fft_p3_u32_curves.png)
+
 ![confusion matrix](doc/assets/confusion_matrix_4126cb3.png)
+
+
+
+
 
 ## Interpretation
 
@@ -193,6 +205,12 @@ The specialist model out-performed the generalist model in this task. It was muc
 It's possible that a different image classification model like ViT would have worked better, but those are geared more toward whole image classification. It's also possible a pre-trained geospatial specialist model like Prithvi would have done better, but I didn't have time to test further.
 
 I was surprised how well the simple CNN matched the outputs from Google Dynamic World. Although I used a relatively small training area limited to the southeastern US, it may be feasible to train region-specific models on small, labeled areas of interest and apply that to larger areas that share climate and geography.
+
+### Subjective success
+
+Judging a land cover classification is done within the context of the use case. Going back to the example of ESRI's land cover layer that labels sparse tree cover as rangeland, that's arguably the correct label in their context. But for studying trees and forestry, it overlooks isolated pockets of trees and those sparse habitats when looking to apply a land cover mask at a large scale. Definitions of shrub, scrub, rangeland, etc. all depend on the use case.
+
+To truly get an idea of how effective a landcover mask is, you'd need to predict an
 
 ## Conclusion
 
