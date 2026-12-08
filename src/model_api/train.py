@@ -246,7 +246,7 @@ def main(argv=None):
     if args.freeze_backbone:
       model.set_backbone_trainable(False)
   else:
-    model = Specialist(
+    model = Model4(
         in_channels=train_data["num_bands"],
         num_classes=len(LAND_COVER_CLASSES),
         patch_size=args.patch_size,
