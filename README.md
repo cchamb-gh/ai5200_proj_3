@@ -23,10 +23,10 @@ Clay Chambers
     pip install git+https://github.com/cchamb-gh/ai5200_proj_3
 
 ### Run
-
-# TODO run instructions
-
-    python -m src.model_api.train --run-name spec_p3_s42 --data-dir data/cropped
+    
+    python -m model_api.train --run-name convnext_freeze_p3_u32_e20 \
+      --model-type generalist --freeze-backbone --data-dir "data/cropped" \
+      --patch-size 3 --upsample-size 32 --batch-size 1024 --epochs 20
 
 ---
 
@@ -87,6 +87,8 @@ With a specialist approach, we can take what we know of the natural world and sa
 We know that water, vegetation, bare earth, roads, buildings all have different spectral signatures. For example, a living tree has leaves filled with chlorophyl that the tree uses for photosynthesis. When the chlorophyl is active, it absorbs energy from the sun in the red wavelength, but it will reflect energy in the green and near-infrared wavelengths. The living leaves appear green. When the leaves turn dormant or die, the chlorophyl no longer absorbs red wavelength, which causes the appearance of the leaf to change color. We see the leaf as yellow, red, orange, brownn. Imagery satellites measure reflectance in discrete wavelengths. We can look at the ratio of those wavelengths to determine whether the reflectance indicates active photosynthesis (where red is absorbed but NIR is reflected) or just a painted green surface (where red and NIR are absorbed at the same rate).
 
 We also know that pixels that exist near each other have a high correlation. We'll evaluate each pixel in the context of a patch, which can be 3x3, 5x5, 7x7, or higher. 
+
+https://www.jessetnroberts.com/torch-canvas/#zip=xVbRjps6EP0VNE-9lXcFNiGEhz70vf2BahUZ7AQnYBMDSXZX-ffKJAt2vM1uFak3L0SGw5w5zJyZV5C05pDBD8V4FQOC9rnOVdVC9gocshQBWwoJGcYYwQqyBQIFWRQiEHJZlFRKbh6O5ghy2nLrKIkRyL5eFhVtW94O0CI6nxf4ciWXawxZhKCMIItwiqDEkC1OCKRiBvnrFQSDDCTh6T6pAUH33BjWQjZ9BwiOkEVx9BgjeIYsCUMEDdW0HrK4JHg0uZV0gHEUWOxRQFBAzEtFV5nbcDqht4g4KV8aNkUslNxfB5zhxA5o5HLUQaD6zmAjQLCFDEywttOCmTeaw4ayy79c0BayFa1ajqDTVLaNajkbjy7Z2GwR7Km-ps06nKuJNi08mcg8tVmvDOtWVD0gYKKGDB6iD6OsCV6L2-KQMPbEGYS4aIL_nSYibbbNTU2iWXK3JrU-bNa3NUmxLwmeJCH_ThK1WRf9TUkekvsl6es0PE5RVN-NbUvm8SMOrd_svaq5pKMG1HttSmZ1y_IphFS6vs4knjmyb4U00O-0K8qfSteYjSkN9bnWqm_awQK5uZrcPikrmYtmfbjNJv0sF3Inl1T3enubCybhZ9ngO9mUTUE3ExvNz558qxauKrChXce1KUMeFEEZHIKHbwEPvgz__zMtI174GyvVfYrVZraeWyZfCcmpvkkq9TuYfCVfydjFpdemQgpzg_EV7StTyOZgSfX6TOuFa7U8Azrd8zN4eQENGfC_k3on2538q6Su6mBIq5y8usT_d0p6m-rdO3b1p4-E77Uu0h5qrqeITKtGfeBdV0OkgSx8xB_l-ISAs7W97HA83--0ma4rrWp3-1HOatIo3UEWjqw5SeJjNbOQ0xajHLf0kQvdJM92zNFYlbNX-Eja7hZHO-a4gihnV_CRua5JYyPHtUI5DuYjizTJtc12NDvlTHwfyQ5Jh-2Y43KgnCnuI3lV7g42chz4yvF-H7kK9VbabMcxoZxh7CPFkUkbOc1t5biqj9yGjDnfczRg5Tifj-w2UcFs5GiSyulFH9knh42t0NS2yukpH7nPuXixkWP7KcfSfORhQZvERo7up5wV5A35NI2xX08I8koVW9OuJwT8eH7o9XT6DQ
 
 ### Data Augmentation
 

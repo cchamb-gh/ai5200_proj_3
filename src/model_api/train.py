@@ -16,7 +16,7 @@ from model_api.data import (
 )
 from model_api.evaluate import evaluate_model
 from model_api.model_generalist import GeneralistPatchCNN
-from model_api.model_specialist import BareBones, BasicCNN, Model3
+from model_api.model_specialist import BareBones, Model4
 
 
 def set_seed(seed=38506):
@@ -246,7 +246,7 @@ def main(argv=None):
     if args.freeze_backbone:
       model.set_backbone_trainable(False)
   else:
-    model = BareBones(
+    model = Specialist(
         in_channels=train_data["num_bands"],
         num_classes=len(LAND_COVER_CLASSES),
         patch_size=args.patch_size,
