@@ -21,7 +21,6 @@ from src.model_api.model_generalist import GeneralistPatchCNN
 
 
 def set_seed(seed=38506):
-def set_seed(seed=38506):
   """Fix random seeds across Python, NumPy, and PyTorch for reproducible runs."""
   random.seed(seed)
   np.random.seed(seed)
