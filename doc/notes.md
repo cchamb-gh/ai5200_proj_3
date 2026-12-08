@@ -37,6 +37,11 @@ gcloud storage cp -r gs://ai5200_proj3_bucket/dw_run_01/ data\
 ## setup google earth engine project
 
 
+
+
+
+
+
 # Monday
 - download new AOIs from GEE
 - get data onto HPC
@@ -55,3 +60,5 @@ python -c "import torchvision; from PIL import Image; print('OK')"
 
 mamba create -n s2-cuda pytorch-gpu=2.13  torchvision pillow numpy rasterio ipykernel -y
 
+python -m model_api.train --run-name convnext_frozen_p3 --model-type generalist --freeze-backbone --patch-size 3 --upsample-size 64
+python -m model_api.train --run-name convnext_ft_p3 --model-type generalist --patch-size 3 --upsample-size 64

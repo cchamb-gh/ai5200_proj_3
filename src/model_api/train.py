@@ -37,6 +37,9 @@ def train_model(
     lr=1e-3,
     weight_decay=1e-4,
     checkpoint_path="checkpoints/best_pixel_patch_cnn.pt",
+    band_mean=None,
+    band_std=None,
+    ckpt_meta=None
 ):
   """Train model with AdamW, evaluate on val_loader each epoch, save best weights, and return history."""
   ckpt_path = Path(checkpoint_path)
@@ -91,7 +94,23 @@ def train_model(
 
     if val_acc > best_val_acc:
       best_val_acc = val_acc
-      torch.save(model.state_dict(), ckpt_path)
+      torch.save(
+          {
+              "model_state_dict": model.state_dict(),
+              "band_mean": (
+                  np.asarray(band_mean, dtype=np.float32)
+                  if band_mean is not None
+                  else None
+              ),
+              "band_std": (
+                  np.asarray(band_std, dtype=np.float32)
+                  if band_std is not None
+                  else None
+              ),
+              "meta": ckpt_meta or {},
+          },
+          ckpt_path,
+      )
 
     print(
         f"Epoch {epoch:02d}/{epochs:02d} | "
@@ -254,19 +273,34 @@ def main(argv=None):
   # ).to(device)
 
 
+  ckpt_meta = {
+        "run_name": args.run_name,
+        "model_type": args.model_type,
+        "freeze_backbone": args.freeze_backbone,
+        "no_pretrained": args.no_pretrained,
+        "upsample_size": args.upsample_size,
+        "patch_size": args.patch_size,
+        "num_bands": train_data["num_bands"],
+        "num_classes": len(LAND_COVER_CLASSES),
+  }
+
   ckpt_path = Path("checkpoints") / f"{args.run_name}.pt"
   history, best_val_acc = train_model(
       model=model,
       train_loader=train_data["train_loader"],
       val_loader=train_data["val_loader"],
       device=device,
+      band_mean=train_data["band_mean"],
+      band_std=train_data["band_std"],
+      ckpt_meta=ckpt_meta,
       epochs=args.epochs,
       lr=args.lr,
       weight_decay=args.weight_decay,
       checkpoint_path=ckpt_path,
   )
 
-  model.load_state_dict(torch.load(ckpt_path, map_location=device))
+  ckpt = torch.load(ckpt_path, map_location=device)
+  model.load_state_dict(ckpt["model_state_dict"])
   model.eval()
 
   if args.save_pred_tif:
